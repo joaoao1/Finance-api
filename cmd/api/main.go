@@ -8,7 +8,9 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/joaoao1/carteira-virtual/internal/autenticacao"
 	"github.com/joaoao1/carteira-virtual/internal/banco"
+	"github.com/joaoao1/carteira-virtual/internal/banco/repositorio"
 	"github.com/joaoao1/carteira-virtual/internal/config"
 	"github.com/joaoao1/carteira-virtual/internal/servidor"
 )
@@ -41,7 +43,8 @@ func executar() error {
 	}
 	defer pool.Close()
 
-	roteador, err := servidor.NovoRoteador(pool)
+	servico := autenticacao.NovoServico(repositorio.New(pool), cfg.CadastroAberto)
+	roteador, err := servidor.NovoRoteador(pool, servico, cfg.CookieSeguro)
 	if err != nil {
 		return fmt.Errorf("criar roteador: %w", err)
 	}

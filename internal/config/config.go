@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -18,6 +19,11 @@ import (
 type Config struct {
 	Porta    string
 	URLBanco string
+
+	// CadastroAberto permite que qualquer pessoa crie um usuário.
+	CadastroAberto bool
+	// CookieSeguro envia o cookie de sessão somente por HTTPS.
+	CookieSeguro bool
 }
 
 // CarregarArquivoEnv copia as variáveis do arquivo .env, se ele existir, para o
@@ -48,6 +54,15 @@ func Carregar() (Config, error) {
 		return Config{}, fmt.Errorf("variáveis de ambiente faltando: %s", strings.Join(faltando, ", "))
 	}
 
+	cadastroAberto, err := booleano("CADASTRO_ABERTO", true)
+	if err != nil {
+		return Config{}, err
+	}
+	cookieSeguro, err := booleano("COOKIE_SEGURO", true)
+	if err != nil {
+		return Config{}, err
+	}
+
 	// url.URL escapa os caracteres especiais que a senha possa ter.
 	urlBanco := url.URL{
 		Scheme:   "postgres",
@@ -58,8 +73,10 @@ func Carregar() (Config, error) {
 	}
 
 	return Config{
-		Porta:    valorOuPadrao("PORT", "8080"),
-		URLBanco: urlBanco.String(),
+		Porta:          valorOuPadrao("PORT", "8080"),
+		URLBanco:       urlBanco.String(),
+		CadastroAberto: cadastroAberto,
+		CookieSeguro:   cookieSeguro,
 	}, nil
 }
 
@@ -68,4 +85,16 @@ func valorOuPadrao(chave, padrao string) string {
 		return valor
 	}
 	return padrao
+}
+
+func booleano(chave string, padrao bool) (bool, error) {
+	texto := os.Getenv(chave)
+	if texto == "" {
+		return padrao, nil
+	}
+	valor, err := strconv.ParseBool(texto)
+	if err != nil {
+		return false, fmt.Errorf("%s deve ser true ou false, e não %q", chave, texto)
+	}
+	return valor, nil
 }

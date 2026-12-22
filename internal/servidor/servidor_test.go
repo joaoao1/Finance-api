@@ -35,7 +35,7 @@ func TestRotas(t *testing.T) {
 	}
 	for _, caso := range casos {
 		t.Run(caso.nome, func(t *testing.T) {
-			roteador, err := NovoRoteador(bancoFalso{err: caso.erroBanco})
+			roteador, err := NovoRoteador(bancoFalso{err: caso.erroBanco}, nil, true)
 			if err != nil {
 				t.Fatalf("NovoRoteador() erro = %v", err)
 			}
