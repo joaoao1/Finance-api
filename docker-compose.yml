@@ -1,7 +1,10 @@
+# Nome fixo: não muda se a pasta do projeto for renomeada.
+name: carteira-virtual
+
 services:
   db:
     image: postgres:17
-    container_name: finance-db
+    container_name: carteira-virtual-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}

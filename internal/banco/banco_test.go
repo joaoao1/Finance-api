@@ -14,7 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/joaoao1/finance-api/internal/banco/repositorio"
+	"github.com/joaoao1/carteira-virtual/internal/banco/repositorio"
 )
 
 // Códigos de erro do PostgreSQL.

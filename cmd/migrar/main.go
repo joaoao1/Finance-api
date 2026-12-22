@@ -10,8 +10,8 @@ import (
 
 	"github.com/pressly/goose/v3"
 
-	"github.com/joaoao1/finance-api/internal/banco"
-	"github.com/joaoao1/finance-api/internal/config"
+	"github.com/joaoao1/carteira-virtual/internal/banco"
+	"github.com/joaoao1/carteira-virtual/internal/config"
 )
 
 const uso = `uso: go run ./cmd/migrar <comando>
