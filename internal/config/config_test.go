@@ -22,9 +22,9 @@ func definirAmbiente(t *testing.T, valores map[string]string) {
 func TestCarregarUsaPadroesEEscapaSenha(t *testing.T) {
 	const senha = "p@ss/w:rd?#%"
 	definirAmbiente(t, map[string]string{
-		"POSTGRES_USER":     "finance",
+		"POSTGRES_USER":     "carteira",
 		"POSTGRES_PASSWORD": senha,
-		"POSTGRES_DB":       "finance_db",
+		"POSTGRES_DB":       "carteira_db",
 	})
 
 	cfg, err := Carregar()
@@ -43,13 +43,13 @@ func TestCarregarUsaPadroesEEscapaSenha(t *testing.T) {
 	if conexao.Host != "localhost" || conexao.Port != 5432 {
 		t.Errorf("endereço = %s:%d, esperado localhost:5432", conexao.Host, conexao.Port)
 	}
-	if conexao.User != "finance" || conexao.Password != senha || conexao.Database != "finance_db" {
+	if conexao.User != "carteira" || conexao.Password != senha || conexao.Database != "carteira_db" {
 		t.Errorf("as credenciais foram alteradas ao montar a URL")
 	}
 }
 
 func TestCarregarListaVariaveisFaltando(t *testing.T) {
-	definirAmbiente(t, map[string]string{"POSTGRES_USER": "finance"})
+	definirAmbiente(t, map[string]string{"POSTGRES_USER": "carteira"})
 
 	_, err := Carregar()
 	if err == nil {

@@ -7,7 +7,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // registra o driver "pgx"
 	"github.com/pressly/goose/v3"
 
-	"github.com/joaoao1/finance-api/migrations"
+	"github.com/joaoao1/carteira-virtual/migrations"
 )
 
 // NovoMigrador prepara a execução das migrations. Quem chama deve fechar o

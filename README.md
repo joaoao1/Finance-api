@@ -1,8 +1,8 @@
-# Finance API
+# Carteira Virtual
 
-[![CI](https://github.com/joaoao1/Finance-api/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoao1/Finance-api/actions/workflows/ci.yml)
+[![CI](https://github.com/joaoao1/carteira-virtual/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoao1/carteira-virtual/actions/workflows/ci.yml)
 
-Carteira virtual para organizar a vida financeira: uma planilha de controle em
+Sistema para organizar a vida financeira: uma planilha de controle em
 forma de sistema, com movimentações, metas e investimentos. O sistema apenas
 registra as movimentações; ele não transfere dinheiro de verdade.
 

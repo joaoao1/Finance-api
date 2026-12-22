@@ -8,9 +8,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/joaoao1/finance-api/internal/banco"
-	"github.com/joaoao1/finance-api/internal/config"
-	"github.com/joaoao1/finance-api/internal/servidor"
+	"github.com/joaoao1/carteira-virtual/internal/banco"
+	"github.com/joaoao1/carteira-virtual/internal/config"
+	"github.com/joaoao1/carteira-virtual/internal/servidor"
 )
 
 func main() {

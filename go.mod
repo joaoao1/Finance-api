@@ -1,4 +1,4 @@
-module github.com/joaoao1/finance-api
+module github.com/joaoao1/carteira-virtual
 
 go 1.27.1
 
