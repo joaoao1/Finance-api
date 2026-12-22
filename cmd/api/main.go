@@ -2,15 +2,11 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"os"
 	"os/signal"
 	"syscall"
-
-	"github.com/joho/godotenv"
 
 	"github.com/joaoao1/finance-api/internal/banco"
 	"github.com/joaoao1/finance-api/internal/config"
@@ -30,9 +26,8 @@ func executar() error {
 	ctx, parar := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer parar()
 
-	// O .env é uma conveniência local; as variáveis reais têm prioridade.
-	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return fmt.Errorf("carregar .env: %w", err)
+	if err := config.CarregarArquivoEnv(); err != nil {
+		return err
 	}
 
 	cfg, err := config.Carregar()

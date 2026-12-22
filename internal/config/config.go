@@ -3,17 +3,30 @@
 package config
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/url"
 	"os"
 	"strings"
+
+	"github.com/joho/godotenv"
 )
 
 // Config reúne tudo o que a aplicação precisa para iniciar.
 type Config struct {
 	Porta    string
 	URLBanco string
+}
+
+// CarregarArquivoEnv copia as variáveis do arquivo .env, se ele existir, para o
+// ambiente. É uma conveniência local; as variáveis já definidas têm prioridade.
+func CarregarArquivoEnv() error {
+	if err := godotenv.Load(); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return fmt.Errorf("carregar .env: %w", err)
+	}
+	return nil
 }
 
 // Carregar lê as configurações do ambiente. O erro retornado lista todas as
