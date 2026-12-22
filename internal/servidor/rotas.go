@@ -9,9 +9,14 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/joaoao1/carteira-virtual/internal/autenticacao"
 )
 
-const tempoLimiteProntidao = 2 * time.Second
+const (
+	tempoLimiteProntidao = 2 * time.Second
+	tamanhoMaximoCorpo   = 64 << 10 // 64 KiB
+)
 
 // Banco informa se o banco de dados está acessível. *pgxpool.Pool implementa
 // esta interface.
@@ -19,8 +24,9 @@ type Banco interface {
 	Ping(ctx context.Context) error
 }
 
-// NovoRoteador registra os middlewares e as rotas da API.
-func NovoRoteador(banco Banco) (*gin.Engine, error) {
+// NovoRoteador registra os middlewares e as rotas da API. O cookieSeguro restringe
+// o cookie de sessão a conexões HTTPS.
+func NovoRoteador(banco Banco, servico *autenticacao.Servico, cookieSeguro bool) (*gin.Engine, error) {
 	roteador := gin.New()
 	roteador.Use(gin.Logger(), gin.Recovery())
 
@@ -32,6 +38,15 @@ func NovoRoteador(banco Banco) (*gin.Engine, error) {
 
 	roteador.GET("/health", saude)
 	roteador.GET("/ready", prontidao(banco))
+
+	auth := rotasAutenticacao{servico: servico, cookieSeguro: cookieSeguro}
+	api := roteador.Group("/api", semCache, bloquearOutrosSites())
+	api.POST("/usuarios", auth.cadastrar)
+	api.POST("/sessao", auth.entrar)
+	api.DELETE("/sessao", auth.sair)
+
+	protegidas := api.Group("", auth.exigirSessao)
+	protegidas.GET("/sessao", auth.usuarioAtual)
 	return roteador, nil
 }
 
@@ -53,5 +68,21 @@ func prontidao(banco Banco) gin.HandlerFunc {
 			return
 		}
 		c.JSON(http.StatusOK, gin.H{"status": "ready"})
+	}
+}
+
+// semCache impede que dados pessoais fiquem guardados no navegador ou em proxies.
+func semCache(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+}
+
+// bloquearOutrosSites recusa alterações disparadas por páginas de outros sites,
+// que o navegador poderia enviar com o cookie do usuário (ataque CSRF).
+func bloquearOutrosSites() gin.HandlerFunc {
+	protecao := http.NewCrossOriginProtection()
+	return func(c *gin.Context) {
+		if err := protecao.Check(c.Request); err != nil {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"erro": "requisição de outro site bloqueada"})
+		}
 	}
 }

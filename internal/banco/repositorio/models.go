@@ -28,6 +28,13 @@ type Conta struct {
 	AtualizadoEm         time.Time
 }
 
+type Sessao struct {
+	TokenHash []byte
+	UsuarioID int64
+	ExpiraEm  time.Time
+	CriadoEm  time.Time
+}
+
 type Transacao struct {
 	ID             int64
 	UsuarioID      int64

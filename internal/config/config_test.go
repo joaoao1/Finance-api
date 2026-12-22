@@ -14,6 +14,7 @@ func definirAmbiente(t *testing.T, valores map[string]string) {
 	for _, chave := range []string{
 		"PORT", "POSTGRES_HOST", "POSTGRES_PORT", "POSTGRES_USER",
 		"POSTGRES_PASSWORD", "POSTGRES_DB", "POSTGRES_SSLMODE",
+		"CADASTRO_ABERTO", "COOKIE_SEGURO",
 	} {
 		t.Setenv(chave, valores[chave])
 	}
@@ -33,6 +34,10 @@ func TestCarregarUsaPadroesEEscapaSenha(t *testing.T) {
 	}
 	if cfg.Porta != "8080" {
 		t.Errorf("Porta = %q, esperado 8080", cfg.Porta)
+	}
+
+	if !cfg.CadastroAberto || !cfg.CookieSeguro {
+		t.Errorf("CadastroAberto = %v e CookieSeguro = %v, esperado true", cfg.CadastroAberto, cfg.CookieSeguro)
 	}
 
 	// Interpreta a URL com o driver real para provar que nada se perdeu.
@@ -59,5 +64,27 @@ func TestCarregarListaVariaveisFaltando(t *testing.T) {
 		if !strings.Contains(err.Error(), chave) {
 			t.Errorf("o erro %q não menciona %s", err, chave)
 		}
+	}
+}
+
+func TestCarregarBooleanos(t *testing.T) {
+	valores := map[string]string{
+		"POSTGRES_USER": "carteira", "POSTGRES_PASSWORD": "senha", "POSTGRES_DB": "carteira",
+		"CADASTRO_ABERTO": "false", "COOKIE_SEGURO": "false",
+	}
+	definirAmbiente(t, valores)
+	cfg, err := Carregar()
+	if err != nil {
+		t.Fatalf("Carregar() erro = %v", err)
+	}
+	if cfg.CadastroAberto || cfg.CookieSeguro {
+		t.Errorf("CadastroAberto = %v e CookieSeguro = %v, esperado false", cfg.CadastroAberto, cfg.CookieSeguro)
+	}
+
+	// Um erro de digitação não pode deixar o cadastro aberto sem aviso.
+	valores["CADASTRO_ABERTO"] = "nao"
+	definirAmbiente(t, valores)
+	if _, err := Carregar(); err == nil || !strings.Contains(err.Error(), "CADASTRO_ABERTO") {
+		t.Errorf("erro = %v, esperado um que mencione CADASTRO_ABERTO", err)
 	}
 }
